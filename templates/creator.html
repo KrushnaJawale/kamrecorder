@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Creator Profile — Kam Recorder</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #0f0f10;
+            --bg-page: #141415;
+            --bg-card: #19191b;
+            --bg-raised: #232325;
+            --bg-hover: #2c2c2f;
+            --hairline: rgba(237, 237, 237, 0.08);
+            --hairline-strong: rgba(237, 237, 237, 0.16);
+
+            --text-primary: #ededed;
+            --text-secondary: #a1a1a6;
+            --text-muted: #85858b;
+
+            --radius-panel: 16px;
+            --radius-card: 12px;
+            --radius-control: 8px;
+
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --font-mono: 'JetBrains Mono', 'Consolas', monospace;
+            --ease: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background: var(--bg-page);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: 14px;
+            line-height: 20px;
+            padding: 24px;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .icon {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+            stroke: currentColor;
+            stroke-width: 1.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+        }
+
+        .page {
+            max-width: 880px;
+            margin: 0 auto;
+            background: var(--bg-card);
+            border: 1px solid var(--hairline);
+            border-radius: var(--radius-panel);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .creator-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 16px;
+            padding-bottom: 16px;
+            border-bottom: 1px solid var(--hairline);
+        }
+
+        .identity {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            min-width: 0;
+        }
+
+        .creator-avatar {
+            width: 48px;
+            height: 48px;
+            border-radius: 50%;
+            background: var(--bg-raised);
+            color: var(--text-primary);
+            border: 1px solid var(--hairline-strong);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            font-weight: 500;
+            flex-shrink: 0;
+        }
+
+        h1 {
+            font-size: 22px;
+            line-height: 1.2;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .creator-tag {
+            color: var(--text-secondary);
+            font-size: 13px;
+            margin-top: 4px;
+        }
+
+        .btn {
+            height: 32px;
+            padding: 0 12px;
+            background: var(--bg-raised);
+            color: var(--text-primary);
+            border: 1px solid var(--hairline);
+            border-radius: var(--radius-control);
+            font-family: var(--font-sans);
+            font-weight: 500;
+            font-size: 12px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            flex-shrink: 0;
+            transition: background-color 150ms var(--ease), border-color 150ms var(--ease), transform 120ms var(--ease);
+        }
+
+        .btn:hover {
+            background: var(--bg-hover);
+            border-color: var(--hairline-strong);
+        }
+
+        .btn:active {
+            transform: scale(0.98);
+        }
+
+        .btn:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(237, 237, 237, 0.22);
+        }
+
+        .section {
+            background: var(--bg-deep);
+            border: 1px solid var(--hairline);
+            border-radius: var(--radius-card);
+            padding: 16px;
+        }
+
+        h2 {
+            color: var(--text-primary);
+            font-size: 15px;
+            font-weight: 500;
+            margin-bottom: 12px;
+        }
+
+        .details-grid {
+            display: grid;
+            grid-template-columns: minmax(240px, 0.75fr) 1.5fr;
+            gap: 16px;
+            align-items: stretch;
+        }
+
+        .field-list {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .field-item {
+            background: var(--bg-card);
+            border: 1px solid var(--hairline);
+            border-radius: var(--radius-control);
+            padding: 12px 16px;
+        }
+
+        .field-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .field-value {
+            font-size: 14px;
+            color: var(--text-primary);
+            overflow-wrap: anywhere;
+        }
+
+        .bio-box {
+            background: var(--bg-card);
+            border: 1px solid var(--hairline);
+            border-radius: var(--radius-control);
+            padding: 16px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .bio-box .field-value {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        .social-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 12px;
+        }
+
+        .social-link {
+            background: var(--bg-card);
+            border: 1px solid var(--hairline);
+            border-radius: var(--radius-control);
+            padding: 12px 16px;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            transition: background-color 150ms var(--ease), border-color 150ms var(--ease);
+        }
+
+        .social-link:hover {
+            background: var(--bg-raised);
+            border-color: var(--hairline-strong);
+        }
+
+        .social-link:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(237, 237, 237, 0.22);
+        }
+
+        .social-meta {
+            min-width: 0;
+        }
+
+        .social-name {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 2px;
+        }
+
+        .social-url {
+            font-size: 13px;
+            color: var(--text-primary);
+            font-family: var(--font-mono);
+            overflow-wrap: anywhere;
+        }
+
+        .social-link .icon {
+            color: var(--text-muted);
+        }
+
+        @media (max-width: 720px) {
+            body { padding: 16px; }
+            .page { padding: 16px; }
+            .creator-header { flex-direction: column; align-items: flex-start; }
+            .details-grid, .social-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+    <div class="page">
+        <header class="creator-header">
+            <div class="identity">
+                <div class="creator-avatar" aria-hidden="true">K</div>
+                <div>
+                    <h1>Krushna Jawale</h1>
+                    <div class="creator-tag">Founder of KTECH · Creator of Kam Recorder</div>
+                </div>
+            </div>
+            <a class="btn" href="/">
+                <svg class="icon" viewBox="0 0 24 24"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+                Back to Studio
+            </a>
+        </header>
+
+        <section class="section">
+            <h2>Contact and bio</h2>
+            <div class="details-grid">
+                <div class="field-list">
+                    <div class="field-item">
+                        <div class="field-label">Email</div>
+                        <div class="field-value">krushnajawaleatwork@gmail.com</div>
+                    </div>
+                </div>
+                <div class="bio-box">
+                    <div class="field-label">Short bio</div>
+                    <div class="field-value">Founder of KTECH and Full-Stack Software Developer specializing in building production-grade web applications and scalable digital platforms. With deep hands-on expertise in PHP, Python (Flask), and modern JavaScript, I architect end-to-end solutions—from custom management systems and automated workflows to high-volume data architectures—designed to streamline operations and solve complex business problems.</div>
+                </div>
+            </div>
+        </section>
+
+        <section class="section">
+            <h2>Links</h2>
+            <div class="social-grid">
+                <a class="social-link" href="https://www.linkedin.com/in/krushna-jawale-7a408a377/" target="_blank" rel="noreferrer">
+                    <div class="social-meta">
+                        <div class="social-name">LinkedIn</div>
+                        <div class="social-url">linkedin.com/in/krushna-jawale-7a408a377</div>
+                    </div>
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+                </a>
+                <a class="social-link" href="https://krushnajawale.vercel.app" target="_blank" rel="noreferrer">
+                    <div class="social-meta">
+                        <div class="social-name">Portfolio</div>
+                        <div class="social-url">krushnajawale.vercel.app</div>
+                    </div>
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M7 7h10v10"/><path d="M7 17 17 7"/></svg>
+                </a>
+            </div>
+        </section>
+    </div>
+</body>
+</html>

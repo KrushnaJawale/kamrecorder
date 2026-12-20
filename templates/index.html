@@ -1,0 +1,1594 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Kam Recorder</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-deep: #0f0f10;
+            --bg-page: #141415;
+            --bg-card: #19191b;
+            --bg-raised: #232325;
+            --bg-hover: #2c2c2f;
+            --hairline: rgba(237, 237, 237, 0.08);
+            --hairline-strong: rgba(237, 237, 237, 0.16);
+
+            --text-primary: #ededed;
+            --text-secondary: #a1a1a6;
+            --text-muted: #85858b;
+
+            --tally: #e5484d;
+            --tally-hover: #d1383d;
+            --positive: #4cc38a;
+            --amber: #e5a04d;
+
+            --radius-panel: 16px;
+            --radius-card: 12px;
+            --radius-control: 8px;
+            --radius-tag: 4px;
+
+            --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            --font-mono: 'JetBrains Mono', 'Consolas', monospace;
+            --ease: cubic-bezier(0.22, 1, 0.36, 1);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            height: 100%;
+            overflow: hidden;
+        }
+
+        body {
+            background: var(--bg-page);
+            color: var(--text-primary);
+            font-family: var(--font-sans);
+            font-size: 14px;
+            line-height: 20px;
+            display: flex;
+            height: 100vh;
+            padding: 16px;
+            gap: 16px;
+            overflow: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        .icon {
+            width: 16px;
+            height: 16px;
+            flex-shrink: 0;
+            stroke: currentColor;
+            stroke-width: 1.5;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            fill: none;
+        }
+
+        .panel {
+            background: var(--bg-card);
+            border: 1px solid var(--hairline);
+            border-radius: var(--radius-panel);
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            min-height: 0;
+        }
+
+        .col-left { flex: 1.15; min-width: 320px; }
+        .col-center { flex: 1.55; min-width: 340px; }
+        .col-right { flex: 1.25; min-width: 320px; }
+
+        .panel-header {
+            height: 48px;
+            padding: 0 16px;
+            border-bottom: 1px solid var(--hairline);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 12px;
+            flex-shrink: 0;
+        }
+
+        .panel-title {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 15px;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        .panel-title .icon {
+            color: var(--text-secondary);
+        }
+
+        .panel-body {
+            padding: 16px;
+            overflow-y: auto;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+            min-height: 0;
+        }
+
+        /* Forms & Controls */
+        input[type="text"],
+        select,
+        textarea {
+            width: 100%;
+            height: 36px;
+            padding: 0 12px;
+            background: var(--bg-raised);
+            border: 1px solid var(--hairline);
+            color: var(--text-primary);
+            border-radius: var(--radius-control);
+            font-family: var(--font-sans);
+            font-size: 13px;
+            outline: none;
+            transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
+        }
+
+        input::placeholder,
+        textarea::placeholder {
+            color: var(--text-muted);
+        }
+
+        input:focus-visible,
+        select:focus-visible,
+        textarea:focus-visible {
+            border-color: var(--hairline-strong);
+            box-shadow: 0 0 0 2px rgba(237, 237, 237, 0.14);
+        }
+
+        input:disabled,
+        select:disabled {
+            color: var(--text-muted);
+            cursor: not-allowed;
+        }
+
+        textarea {
+            height: auto;
+            padding: 12px 16px;
+            resize: none;
+            flex: 1;
+            min-height: 160px;
+            line-height: 1.6;
+            font-size: 14px;
+        }
+
+        .input-icon-wrap {
+            position: relative;
+        }
+
+        .input-icon-wrap .icon {
+            position: absolute;
+            left: 12px;
+            top: 50%;
+            transform: translateY(-50%);
+            color: var(--text-muted);
+            pointer-events: none;
+        }
+
+        .input-icon-wrap input {
+            padding-left: 36px;
+        }
+
+        /* Buttons */
+        .btn {
+            height: 36px;
+            padding: 0 12px;
+            background: var(--bg-raised);
+            color: var(--text-primary);
+            border: 1px solid var(--hairline);
+            border-radius: var(--radius-control);
+            cursor: pointer;
+            font-family: var(--font-sans);
+            font-weight: 500;
+            font-size: 13px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            white-space: nowrap;
+            transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease), transform 120ms var(--ease);
+        }
+
+        .btn:hover:not(:disabled) {
+            background: var(--bg-hover);
+            border-color: var(--hairline-strong);
+        }
+
+        .btn:active:not(:disabled) {
+            transform: scale(0.98);
+        }
+
+        .btn:focus-visible {
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(237, 237, 237, 0.22);
+        }
+
+        .btn:disabled {
+            background: var(--bg-card);
+            border-color: var(--hairline);
+            color: var(--text-muted);
+            cursor: not-allowed;
+        }
+
+        .btn-compact {
+            height: 32px;
+            padding: 0 12px;
+            font-size: 12px;
+        }
+
+        .btn-icon {
+            width: 32px;
+            height: 32px;
+            padding: 0;
+        }
+
+        .btn-primary {
+            background: var(--text-primary);
+            border-color: var(--text-primary);
+            color: var(--bg-page);
+            box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: #ffffff;
+            border-color: #ffffff;
+        }
+
+        .btn-danger {
+            background: var(--tally);
+            border-color: var(--tally);
+            color: #ffffff;
+        }
+
+        .btn-danger:hover:not(:disabled) {
+            background: var(--tally-hover);
+            border-color: var(--tally-hover);
+        }
+
+        .btn-ghost-danger {
+            background: transparent;
+            border-color: transparent;
+            color: var(--text-muted);
+        }
+
+        .btn-ghost-danger:hover:not(:disabled) {
+            background: rgba(229, 72, 77, 0.12);
+            border-color: rgba(229, 72, 77, 0.28);
+            color: var(--tally);
+        }
+
+        /* Setup Deck */
+        .setup-card {
+            background: var(--bg-deep);
+            border: 1px solid var(--hairline);
+            border-radius: var(--radius-card);
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .field-stack {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .controls-row {
+            display: flex;
+            gap: 8px;
+            width: 100%;
+        }
+
+        .controls-row > * {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .status-text {
+            font-size: 12px;
+            line-height: 16px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            min-height: 16px;
+            color: var(--text-muted);
+        }
+
+        .status-text .icon {
+            width: 14px;
+            height: 14px;
+        }
+
+        .status-success { color: var(--positive); }
+        .status-error { color: var(--tally); }
+
+        /* Signature: Studio Tally & Timecode */
+        .timer-well {
+            background: var(--bg-card);
+            border: 1px solid var(--hairline);
+            border-radius: var(--radius-control);
+            padding: 10px 12px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+
+        .tally-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .tally-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: var(--text-muted);
+            transition: background-color 150ms var(--ease);
+        }
+
+        .tally-indicator.is-live .tally-dot {
+            background: var(--tally);
+        }
+
+        .tally-indicator.is-live {
+            color: var(--text-primary);
+        }
+
+        .tally-indicator.is-paused .tally-dot {
+            background: var(--amber);
+        }
+
+        .timer-display {
+            font-family: var(--font-mono);
+            font-variant-numeric: tabular-nums;
+            font-size: 20px;
+            line-height: 1;
+            font-weight: 500;
+            color: var(--text-primary);
+        }
+
+        /* Live Previews */
+        .previews-area {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            min-height: 0;
+        }
+
+        .previews-row {
+            display: flex;
+            gap: 8px;
+            width: 100%;
+            justify-content: center;
+        }
+
+        .preview-container {
+            flex: 1;
+            min-width: 0;
+            background: var(--bg-deep);
+            border: 1px solid var(--hairline);
+            border-radius: var(--radius-control);
+            position: relative;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            aspect-ratio: 16 / 9;
+        }
+
+        .preview-label {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background: rgba(15, 15, 16, 0.82);
+            border: 1px solid var(--hairline);
+            padding: 2px 8px;
+            border-radius: var(--radius-tag);
+            font-size: 12px;
+            line-height: 16px;
+            z-index: 10;
+            color: var(--text-primary);
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .preview-label .icon {
+            width: 12px;
+            height: 12px;
+            color: var(--text-secondary);
+        }
+
+        .preview-container video {
+            width: 100%;
+            height: 100%;
+            display: block;
+            object-fit: contain;
+        }
+
+        video {
+            width: 100%;
+            height: auto;
+            display: block;
+            object-fit: contain;
+        }
+
+        /* Footer Navigation in Left Panel */
+        .panel-footer {
+            padding: 12px 16px;
+            border-top: 1px solid var(--hairline);
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .panel-footer .btn {
+            flex: 1;
+        }
+
+        /* Teleprompter */
+        .prompter-controls {
+            background: var(--bg-deep);
+            padding: 12px 16px;
+            margin: 16px 16px 0;
+            border-radius: var(--radius-card);
+            border: 1px solid var(--hairline);
+            display: grid;
+            grid-template-columns: minmax(0, 1.3fr) minmax(160px, 0.9fr);
+            gap: 20px;
+            align-items: center;
+            flex-shrink: 0;
+        }
+
+        .prompter-adjustments {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            min-width: 0;
+        }
+
+        .slider-group {
+            display: grid;
+            grid-template-columns: 96px minmax(0, 1fr);
+            gap: 12px;
+            align-items: center;
+            min-width: 0;
+        }
+
+        .slider-group label {
+            font-size: 12px;
+            color: var(--text-secondary);
+            display: flex;
+            justify-content: space-between;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .slider-group label span:last-child {
+            font-family: var(--font-mono);
+            color: var(--text-primary);
+        }
+
+        input[type="range"] {
+            accent-color: var(--text-primary);
+            cursor: pointer;
+            height: 4px;
+            background: var(--bg-raised);
+            border-radius: var(--radius-tag);
+        }
+
+        .prompter-key {
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            min-width: 0;
+        }
+
+        .prompter-key label {
+            font-size: 12px;
+            color: var(--text-secondary);
+        }
+
+        .prompter-editor {
+            padding: 16px;
+            gap: 12px;
+        }
+
+        .prompter-prompt-row {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+
+        .prompter-prompt-row input {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .prompter-prompt-row .btn {
+            flex: 0 0 auto;
+        }
+
+        .prompter-wrap {
+            flex: 1;
+            background: var(--bg-deep);
+            border-radius: var(--radius-card);
+            overflow: hidden;
+            position: relative;
+            display: none;
+            border: 1px solid var(--hairline);
+        }
+
+        #prompter-text {
+            position: absolute;
+            width: 100%;
+            padding: 24px 40px;
+            font-size: 24px;
+            line-height: 1.35;
+            text-align: center;
+            color: var(--text-primary);
+        }
+
+        /* Media Library */
+        .folder-list {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .folder-item {
+            border: 1px solid var(--hairline);
+            border-radius: var(--radius-card);
+            background: var(--bg-raised);
+            overflow: hidden;
+            transition: border-color 150ms var(--ease), background-color 150ms var(--ease);
+        }
+
+        .folder-item:hover {
+            border-color: var(--hairline-strong);
+            background: var(--bg-hover);
+        }
+
+        .folder-header {
+            padding: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+            gap: 12px;
+        }
+
+        .folder-title-wrap {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .folder-title-wrap > .icon {
+            color: var(--text-secondary);
+        }
+
+        .folder-title-text {
+            font-size: 14px;
+            font-weight: 500;
+            color: var(--text-primary);
+            min-width: 0;
+            max-width: 100%;
+            white-space: normal;
+            overflow-wrap: anywhere;
+            word-break: break-word;
+        }
+
+        .folder-summary {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            color: var(--text-muted);
+            font-size: 12px;
+            font-variant-numeric: tabular-nums;
+            margin-top: 4px;
+        }
+
+        .folder-summary .icon {
+            width: 14px;
+            height: 14px;
+        }
+
+        .folder-header-actions {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            flex-shrink: 0;
+        }
+
+        .folder-video-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 12px;
+        }
+
+        .folder-video-grid.is-single {
+            grid-template-columns: 1fr;
+        }
+
+        .folder-video-card {
+            background: var(--bg-deep);
+            border: 1px solid var(--hairline);
+            border-radius: var(--radius-card);
+            padding: 8px;
+        }
+
+        .folder-video-title {
+            font-size: 12px;
+            color: var(--text-secondary);
+            margin-bottom: 8px;
+        }
+
+        .folder-video-card video {
+            width: 100%;
+            height: auto;
+            border-radius: var(--radius-control);
+            background: #000;
+            display: block;
+            object-fit: contain;
+        }
+
+        .folder-no-video {
+            color: var(--text-muted);
+            font-size: 13px;
+        }
+
+        /* Modal */
+        .folder-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 24px;
+            background: rgba(10, 10, 12, 0.76);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 180ms var(--ease), visibility 180ms var(--ease);
+        }
+
+        .folder-modal.is-open {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .folder-modal-dialog {
+            width: min(880px, 100%);
+            max-height: min(760px, 92vh);
+            display: flex;
+            flex-direction: column;
+            background: var(--bg-card);
+            border: 1px solid var(--hairline-strong);
+            border-radius: var(--radius-panel);
+            box-shadow: 0 20px 48px rgba(0, 0, 0, 0.45);
+            transform: translateY(8px);
+            transition: transform 180ms var(--ease);
+        }
+
+        .folder-modal.is-open .folder-modal-dialog {
+            transform: translateY(0);
+        }
+
+        .folder-modal-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 16px;
+            padding: 16px 20px;
+            border-bottom: 1px solid var(--hairline);
+        }
+
+        .folder-modal-heading {
+            min-width: 0;
+        }
+
+        .folder-modal-title {
+            color: var(--text-primary);
+            font-size: 16px;
+            font-weight: 500;
+            overflow-wrap: anywhere;
+        }
+
+        .folder-modal-meta {
+            color: var(--text-muted);
+            font-size: 12px;
+            font-variant-numeric: tabular-nums;
+            margin-top: 4px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .folder-modal-meta .icon {
+            width: 14px;
+            height: 14px;
+        }
+
+        .folder-modal-actions {
+            display: flex;
+            gap: 8px;
+            flex-shrink: 0;
+        }
+
+        .folder-modal-body {
+            overflow-y: auto;
+            padding: 20px;
+        }
+
+        .folder-modal-body .folder-video-card video {
+            max-height: 55vh;
+        }
+
+        /* Playback Box */
+        .player-box {
+            margin-top: auto;
+            background: var(--bg-deep);
+            padding: 12px;
+            border-radius: var(--radius-card);
+            border: 1px solid var(--hairline);
+        }
+
+        .player-box-title {
+            color: var(--text-primary);
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .player-track-label {
+            display: block;
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 4px;
+        }
+
+        .player-box video {
+            max-height: 160px;
+            border-radius: var(--radius-control);
+        }
+
+        /* Quiet Static Skeleton */
+        .skeleton-item {
+            height: 56px;
+            background: var(--bg-raised);
+            border: 1px solid var(--hairline);
+            border-radius: var(--radius-card);
+            margin-bottom: 8px;
+        }
+
+        .empty-state {
+            text-align: center;
+            color: var(--text-muted);
+            padding: 24px 16px;
+            font-size: 13px;
+        }
+
+        @media (max-width: 1080px) {
+            html, body {
+                height: auto;
+                overflow-y: auto;
+            }
+            body {
+                flex-direction: column;
+                height: auto;
+                overflow-y: auto;
+            }
+            .col-left, .col-center, .col-right {
+                min-width: 0;
+                width: 100%;
+            }
+            .prompter-editor textarea {
+                min-height: 220px;
+            }
+        }
+
+        @media (max-width: 640px) {
+            body { padding: 12px; gap: 12px; }
+            .prompter-controls { grid-template-columns: 1fr; gap: 12px; }
+            .folder-modal { padding: 12px; }
+            .folder-video-grid { grid-template-columns: 1fr; }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- LEFT: Recorder Control Panel -->
+    <div class="panel col-left">
+        <div class="panel-header">
+            <span class="panel-title">
+                <svg class="icon" viewBox="0 0 24 24"><path d="m16 13 5.223 3.482a.5.5 0 0 0 .777-.416V7.87a.5.5 0 0 0-.752-.432L16 10.5"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>
+                Kam Recorder
+            </span>
+        </div>
+        <div class="panel-body">
+            <div class="setup-card">
+                <div class="field-stack">
+                    <div class="input-icon-wrap">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>
+                        <input type="text" id="folderName" placeholder="Storage folder name" autocomplete="off">
+                    </div>
+                    <span id="folderStatus" class="status-text"></span>
+                </div>
+
+                <div class="controls-row">
+                    <select id="resolution" title="Resolution">
+                        <option value="720">720p HD</option>
+                        <option value="1080" selected>1080p FHD</option>
+                        <option value="1440">1440p 2K</option>
+                        <option value="2160">2160p 4K</option>
+                    </select>
+                    <select id="mode" onchange="updatePreviewVisibility()" title="Recording Mode">
+                        <option value="camera">Camera Only</option>
+                        <option value="screen">Screen Only</option>
+                        <option value="hybrid">Hybrid Mode</option>
+                    </select>
+                </div>
+
+                <div class="controls-row">
+                    <button class="btn btn-primary" id="startRecBtn" onclick="startRecording()">
+                        <svg class="icon" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                        Start
+                    </button>
+                    <button class="btn" id="pauseRecBtn" onclick="pauseRecording()" disabled>
+                        <svg class="icon" viewBox="0 0 24 24"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg>
+                        Pause
+                    </button>
+                    <button class="btn btn-danger" id="stopRecBtn" onclick="stopRecording()" disabled>
+                        <svg class="icon" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+                        Stop
+                    </button>
+                </div>
+
+                <div class="timer-well">
+                    <span class="tally-indicator" id="tallyIndicator">
+                        <span class="tally-dot"></span>
+                        <span id="tallyLabel">Standby</span>
+                    </span>
+                    <div class="timer-display" id="recordingTimer">00:00:00</div>
+                </div>
+            </div>
+
+            <div class="previews-area">
+                <div class="previews-row" id="previewsRow">
+                    <div id="camPreviewContainer" class="preview-container" style="display:none;">
+                        <span class="preview-label">
+                            <svg class="icon" viewBox="0 0 24 24"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>
+                            Camera
+                        </span>
+                        <video id="camPreview" autoplay muted></video>
+                    </div>
+                    <div id="screenPreviewContainer" class="preview-container" style="display:none;">
+                        <span class="preview-label">
+                            <svg class="icon" viewBox="0 0 24 24"><rect width="20" height="14" x="2" y="3" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>
+                            Screen
+                        </span>
+                        <video id="screenPreview" autoplay muted></video>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="panel-footer">
+            <button class="btn btn-compact" onclick="window.location.href='/connect-groq'">
+                <svg class="icon" viewBox="0 0 24 24"><path d="m15.5 7.5 2.3 2.3a1 1 0 0 0 1.4 0l2.1-2.1a1 1 0 0 0 0-1.4L19 4"/><path d="m21 2-9.6 9.6"/><circle cx="7.5" cy="15.5" r="5.5"/></svg>
+                API Key
+            </button>
+            <button class="btn btn-compact" onclick="window.location.href='/creator'">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                Contact
+            </button>
+        </div>
+    </div>
+
+    <!-- CENTER: Teleprompter -->
+    <div class="panel col-center">
+        <div class="panel-header">
+            <span class="panel-title">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M17 6.1H3"/><path d="M21 12.1H3"/><path d="M15.1 18H3"/></svg>
+                Teleprompter
+            </span>
+            <div style="display: flex; gap: 8px;">
+                <button class="btn btn-primary btn-compact" id="startPrompterBtn" onclick="startPrompter()">
+                    <svg class="icon" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg>
+                    Run Script
+                </button>
+                <button class="btn btn-danger btn-compact" id="stopPrompterBtn" onclick="stopPrompter()" style="display:none;">
+                    <svg class="icon" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>
+                    Stop
+                </button>
+            </div>
+        </div>
+
+        <div class="prompter-controls">
+            <div class="prompter-adjustments">
+                <div class="slider-group">
+                    <label><span>Speed</span> <span id="speedVal">0.5</span></label>
+                    <input type="range" id="scrollSpeed" min="0.1" max="5" step="0.1" value="0.5" oninput="updateSpeedVal()">
+                </div>
+                <div class="slider-group">
+                    <label><span>Size</span> <span id="fontVal">24px</span></label>
+                    <input type="range" id="fontSize" min="12" max="60" step="2" value="24" oninput="updateFontSize()">
+                </div>
+            </div>
+            <div class="prompter-key">
+                <label for="groqKeySelect">AI Key</label>
+                <select id="groqKeySelect">
+                    <option value="">No key selected</option>
+                </select>
+            </div>
+        </div>
+
+        <div class="panel-body prompter-editor">
+            <div class="prompter-prompt-row">
+                <input type="text" id="aiPromptInput" placeholder="Prompt AI to write a script">
+                <button class="btn btn-primary" id="generateScriptBtn" onclick="generateScriptFromGroq()">
+                    <svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg>
+                    Generate
+                </button>
+            </div>
+            <textarea id="scriptInput" placeholder="Write or paste your script"></textarea>
+
+            <div class="prompter-wrap" id="prompter-box">
+                <div id="prompter-text"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- RIGHT: Media Library -->
+    <div class="panel col-right">
+        <div class="panel-header">
+            <span class="panel-title">
+                <svg class="icon" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg>
+                Media Library
+            </span>
+            <button class="btn btn-icon" onclick="loadRecordings()" title="Refresh library">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M3 12a9 9 0 0 1 9-9 9.75 9.75 0 0 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/><path d="M21 12a9 9 0 0 1-9 9 9.75 9.75 0 0 1-6.74-2.74L3 16"/><path d="M8 16H3v5"/></svg>
+            </button>
+        </div>
+        <div class="panel-body">
+            <div class="folder-list" id="recordingList">
+                <div class="skeleton-item"></div>
+                <div class="skeleton-item"></div>
+            </div>
+
+            <div class="player-box" id="playerSection" style="display:none;">
+                <div class="player-box-title">
+                    <svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8"/></svg>
+                    Playback
+                </div>
+                <div class="controls-row">
+                    <div id="playCamContainer" style="display:none; flex:1;">
+                        <span class="player-track-label">Camera Track</span>
+                        <video id="playerCam" controls></video>
+                    </div>
+                    <div id="playScreenContainer" style="display:none; flex:1;">
+                        <span class="player-track-label">Screen Track</span>
+                        <video id="playerScreen" controls></video>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="folder-modal" id="folderModal" role="dialog" aria-modal="true" aria-labelledby="folderModalTitle" onclick="handleFolderModalBackdrop(event)">
+        <div class="folder-modal-dialog">
+            <div class="folder-modal-header">
+                <div class="folder-modal-heading">
+                    <div class="folder-modal-title" id="folderModalTitle"></div>
+                    <div class="folder-modal-meta" id="folderModalMeta"></div>
+                </div>
+                <div class="folder-modal-actions">
+                    <button class="btn btn-icon" id="folderModalOpen" title="Open folder">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="m6 14 1.5-2.9A2 2 0 0 1 9.24 10H20a2 2 0 0 1 1.94 2.5l-1.54 6a2 2 0 0 1-1.95 1.5H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h3.9a2 2 0 0 1 1.69.9l.81 1.2a2 2 0 0 0 1.67.9H18a2 2 0 0 1 2 2v2"/></svg>
+                    </button>
+                    <button class="btn btn-icon" id="folderModalRename" title="Rename folder">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg>
+                    </button>
+                    <button class="btn btn-icon btn-ghost-danger" id="folderModalDelete" title="Delete folder">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>
+                    </button>
+                    <button class="btn btn-icon" onclick="closeFolderModal()" title="Close">
+                        <svg class="icon" viewBox="0 0 24 24"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
+                    </button>
+                </div>
+            </div>
+            <div class="folder-modal-body" id="folderModalBody"></div>
+        </div>
+    </div>
+
+<script>
+const ICONS = {
+    play: '<svg class="icon" viewBox="0 0 24 24"><polygon points="6 3 20 12 6 21 6 3"/></svg>',
+    pause: '<svg class="icon" viewBox="0 0 24 24"><rect x="14" y="4" width="4" height="16" rx="1"/><rect x="6" y="4" width="4" height="16" rx="1"/></svg>',
+    stop: '<svg class="icon" viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="16" rx="2"/></svg>',
+    recDot: '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="5" fill="currentColor"/></svg>',
+    check: '<svg class="icon" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
+    alert: '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><line x1="12" x2="12" y1="8" y2="12"/><line x1="12" x2="12.01" y1="16" y2="16"/></svg>',
+    folder: '<svg class="icon" viewBox="0 0 24 24"><path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z"/></svg>',
+    clock: '<svg class="icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>',
+    trash: '<svg class="icon" viewBox="0 0 24 24"><path d="M3 6h18"/><path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/><path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/></svg>',
+    pen: '<svg class="icon" viewBox="0 0 24 24"><path d="M12 20h9"/><path d="M16.376 3.622a1 1 0 0 1 3.002 3.002L7.368 18.635a2 2 0 0 1-.855.506l-2.872.838a.5.5 0 0 1-.62-.62l.838-2.872a2 2 0 0 1 .506-.854z"/></svg>'
+};
+
+let camStream, screenStream;
+let camRecorder, screenRecorder;
+let camChunks = [], screenChunks = [];
+let isFolderValidated = false;
+let prompterInterval = null;
+
+let isRecording = false;
+let isPaused = false;
+let timerInterval = null;
+let timerStartedAt = null;
+let timerElapsedSeconds = 0;
+let prompterCurrentPos = 0;
+let recordingsById = new Map();
+
+document.addEventListener('DOMContentLoaded', () => {
+    updatePreviewVisibility();
+    loadRecordings();
+    loadGroqKeys();
+});
+
+function setTallyState(state) {
+    const indicator = document.getElementById('tallyIndicator');
+    const label = document.getElementById('tallyLabel');
+    indicator.classList.remove('is-live', 'is-paused');
+    if (state === 'live') {
+        indicator.classList.add('is-live');
+        label.textContent = 'Recording';
+    } else if (state === 'paused') {
+        indicator.classList.add('is-paused');
+        label.textContent = 'Paused';
+    } else {
+        label.textContent = 'Standby';
+    }
+}
+
+async function loadGroqKeys() {
+    const keySelect = document.getElementById('groqKeySelect');
+    try {
+        const res = await fetch('/api/groq-keys');
+        const data = await res.json();
+        keySelect.innerHTML = '<option value="">No key selected</option>';
+        if (!Array.isArray(data) || data.length === 0) {
+            return;
+        }
+        data.forEach(item => {
+            const opt = document.createElement('option');
+            opt.value = item.id;
+            opt.textContent = item.name || 'Key ' + item.id;
+            keySelect.appendChild(opt);
+        });
+    } catch (err) {
+        keySelect.innerHTML = '<option value="">No key selected</option>';
+    }
+}
+
+async function generateScriptFromGroq() {
+    const prompt = document.getElementById('aiPromptInput').value.trim();
+    const keyId = document.getElementById('groqKeySelect').value;
+    const scriptInput = document.getElementById('scriptInput');
+    const genBtn = document.getElementById('generateScriptBtn');
+    if (!prompt) return alert('Enter a prompt to generate script text');
+    if (!keyId) return alert('Select a Groq key first');
+
+    genBtn.disabled = true;
+    genBtn.textContent = 'Generating...';
+
+    try {
+        const res = await fetch('/api/groq/generate', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ prompt, key_id: Number(keyId) })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+            throw new Error(data.error || 'Groq generation failed');
+        }
+        scriptInput.value = data.text;
+    } catch (err) {
+        alert(err.message || 'Groq generation failed');
+    } finally {
+        genBtn.disabled = false;
+        genBtn.innerHTML = `${ICONS.pen} Generate`;
+    }
+}
+
+// --- Real-time Validation (Debounced) ---
+let validationTimeout = null;
+document.getElementById('folderName').addEventListener('input', () => {
+    const statusSpan = document.getElementById('folderStatus');
+    statusSpan.textContent = 'Checking...';
+    statusSpan.className = 'status-text';
+
+    clearTimeout(validationTimeout);
+    validationTimeout = setTimeout(validateFolder, 400);
+});
+
+async function validateFolder() {
+    const folderName = document.getElementById('folderName').value.trim();
+    const statusSpan = document.getElementById('folderStatus');
+
+    if (!folderName) {
+        statusSpan.innerHTML = `${ICONS.alert} Name required`;
+        statusSpan.className = 'status-text status-error';
+        isFolderValidated = false;
+        return;
+    }
+
+    try {
+        const res = await fetch('/api/validate-folder', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ folder_name: folderName })
+        });
+        const data = await res.json();
+
+        isFolderValidated = data.valid;
+        statusSpan.innerHTML = isFolderValidated
+            ? `${ICONS.check} ${escapeHtml(data.message)}`
+            : `${ICONS.alert} ${escapeHtml(data.message)}`;
+        statusSpan.className = isFolderValidated ? 'status-text status-success' : 'status-text status-error';
+    } catch (err) {
+        statusSpan.innerHTML = `${ICONS.alert} Check failed`;
+        statusSpan.className = 'status-text status-error';
+        isFolderValidated = false;
+    }
+}
+
+// --- Preview Visibility ---
+function updatePreviewVisibility() {
+    const mode = document.getElementById('mode').value;
+    const camContainer = document.getElementById('camPreviewContainer');
+    const screenContainer = document.getElementById('screenPreviewContainer');
+
+    camContainer.style.display = (mode === 'camera' || mode === 'hybrid') ? 'flex' : 'none';
+    screenContainer.style.display = (mode === 'screen' || mode === 'hybrid') ? 'flex' : 'none';
+
+    if (camStream) applyTrackAspect(camContainer, camStream, true);
+    if (screenStream) applyTrackAspect(screenContainer, screenStream, true);
+}
+
+function applyTrackAspect(container, stream, fallback16By9 = true) {
+    if (!container || !stream || !stream.getVideoTracks || stream.getVideoTracks().length === 0) {
+        if (fallback16By9) container.style.aspectRatio = '16 / 9';
+        return;
+    }
+
+    const track = stream.getVideoTracks()[0];
+    const settings = track && track.getSettings ? track.getSettings() : {};
+    const width = settings.width || settings.aspectRatio || 1280;
+    const height = settings.height || 720;
+
+    if (width && height && width > 0 && height > 0) {
+        container.style.aspectRatio = `${width} / ${height}`;
+    } else {
+        container.style.aspectRatio = '16 / 9';
+    }
+}
+
+// --- Recording Sequence ---
+async function startRecording() {
+    if (!isFolderValidated) return alert('Enter a valid, unique folder name first');
+
+    const mode = document.getElementById('mode').value;
+    const resHeight = parseInt(document.getElementById('resolution').value);
+    const videoConstraints = { height: { ideal: resHeight }, width: { ideal: Math.round(resHeight * (16 / 9)) } };
+    const btn = document.getElementById('startRecBtn');
+
+    btn.textContent = 'Starting...';
+    btn.disabled = true;
+    document.getElementById('folderName').disabled = true;
+    document.getElementById('resolution').disabled = true;
+    document.getElementById('mode').disabled = true;
+
+    try {
+        if (!camStream && (mode === 'camera' || mode === 'hybrid')) {
+            camStream = await navigator.mediaDevices.getUserMedia({ video: videoConstraints, audio: true });
+            document.getElementById('camPreview').srcObject = camStream;
+            applyTrackAspect(document.getElementById('camPreviewContainer'), camStream, true);
+        }
+
+        if (!screenStream && (mode === 'screen' || mode === 'hybrid')) {
+            screenStream = await navigator.mediaDevices.getDisplayMedia({ video: videoConstraints, audio: true });
+            document.getElementById('screenPreview').srcObject = screenStream;
+            applyTrackAspect(document.getElementById('screenPreviewContainer'), screenStream, true);
+        }
+
+        camChunks = [];
+        screenChunks = [];
+        isRecording = true;
+        isPaused = false;
+
+        if (camStream && (mode === 'camera' || mode === 'hybrid')) {
+            camRecorder = new MediaRecorder(camStream, { mimeType: 'video/webm' });
+            camRecorder.ondataavailable = e => { if (e.data.size > 0) camChunks.push(e.data); };
+            camRecorder.start(100);
+        }
+
+        if (screenStream && (mode === 'screen' || mode === 'hybrid')) {
+            screenRecorder = new MediaRecorder(screenStream, { mimeType: 'video/webm' });
+            screenRecorder.ondataavailable = e => { if (e.data.size > 0) screenChunks.push(e.data); };
+            screenRecorder.start(100);
+        }
+
+        btn.innerHTML = `${ICONS.recDot} Live`;
+        document.getElementById('pauseRecBtn').disabled = false;
+        document.getElementById('stopRecBtn').disabled = false;
+        setTallyState('live');
+        startTimer();
+    } catch (err) {
+        alert('Error: ' + err.message);
+        btn.innerHTML = `${ICONS.play} Start`;
+        btn.disabled = false;
+        document.getElementById('folderName').disabled = false;
+        document.getElementById('resolution').disabled = false;
+        document.getElementById('mode').disabled = false;
+        setTallyState('standby');
+    }
+}
+
+function pauseRecording() {
+    const pauseBtn = document.getElementById('pauseRecBtn');
+    if (!isRecording || (!camRecorder && !screenRecorder)) return;
+
+    if (!isPaused) {
+        isPaused = true;
+        pauseBtn.innerHTML = `${ICONS.play} Resume`;
+        if (camRecorder && camRecorder.state === 'recording') camRecorder.pause();
+        if (screenRecorder && screenRecorder.state === 'recording') screenRecorder.pause();
+        setTallyState('paused');
+        pauseTimer();
+    } else {
+        isPaused = false;
+        pauseBtn.innerHTML = `${ICONS.pause} Pause`;
+        if (camRecorder && camRecorder.state === 'paused') camRecorder.resume();
+        if (screenRecorder && screenRecorder.state === 'paused') screenRecorder.resume();
+        setTallyState('live');
+        resumeTimer();
+    }
+}
+
+async function stopRecording() {
+    const mode = document.getElementById('mode').value;
+    const btn = document.getElementById('stopRecBtn');
+
+    if (camRecorder && camRecorder.state !== 'inactive') camRecorder.stop();
+    if (screenRecorder && screenRecorder.state !== 'inactive') screenRecorder.stop();
+
+    stopTimer();
+    setTallyState('standby');
+
+    btn.textContent = 'Saving...';
+    btn.disabled = true;
+    document.getElementById('pauseRecBtn').disabled = true;
+
+    const formData = new FormData();
+    formData.append('folder_name', document.getElementById('folderName').value.trim());
+    formData.append('mode', mode);
+    formData.append('resolution', document.getElementById('resolution').value);
+
+    if (camChunks.length > 0) formData.append('camera', new Blob(camChunks, { type: 'video/webm' }), 'camera.webm');
+    if (screenChunks.length > 0) formData.append('screen', new Blob(screenChunks, { type: 'video/webm' }), 'screen.webm');
+
+    try {
+        await fetch('/api/recordings', { method: 'POST', body: formData });
+
+        if (camStream) camStream.getTracks().forEach(t => t.stop());
+        if (screenStream) screenStream.getTracks().forEach(t => t.stop());
+
+        location.reload();
+    } catch (err) {
+        alert('Error saving recording');
+        btn.innerHTML = `${ICONS.stop} Stop`;
+        btn.disabled = false;
+    }
+}
+
+// --- Timer Logic ---
+function updateTimerDisplay(seconds) {
+    const h = String(Math.floor(seconds / 3600)).padStart(2, '0');
+    const m = String(Math.floor((seconds % 3600) / 60)).padStart(2, '0');
+    const s = String(seconds % 60).padStart(2, '0');
+    document.getElementById('recordingTimer').innerText = `${h}:${m}:${s}`;
+}
+
+function startTimer() {
+    clearInterval(timerInterval);
+    timerElapsedSeconds = 0;
+    timerStartedAt = Date.now();
+    updateTimerDisplay(0);
+    timerInterval = setInterval(() => {
+        if (!isPaused) {
+            timerElapsedSeconds = Math.floor((Date.now() - timerStartedAt) / 1000);
+            updateTimerDisplay(timerElapsedSeconds);
+        }
+    }, 250);
+}
+
+function pauseTimer() {
+    if (!isRecording || !timerStartedAt) return;
+    timerElapsedSeconds = Math.floor((Date.now() - timerStartedAt) / 1000);
+    clearInterval(timerInterval);
+    timerInterval = null;
+    updateTimerDisplay(timerElapsedSeconds);
+}
+
+function resumeTimer() {
+    if (!isRecording || !isPaused) return;
+    timerStartedAt = Date.now() - (timerElapsedSeconds * 1000);
+    timerInterval = setInterval(() => {
+        if (!isPaused) {
+            timerElapsedSeconds = Math.floor((Date.now() - timerStartedAt) / 1000);
+            updateTimerDisplay(timerElapsedSeconds);
+        }
+    }, 250);
+}
+
+function stopTimer() {
+    clearInterval(timerInterval);
+    timerInterval = null;
+    timerStartedAt = null;
+    timerElapsedSeconds = 0;
+    isPaused = false;
+    isRecording = false;
+    updateTimerDisplay(0);
+}
+
+// --- Teleprompter Dynamics ---
+function updateSpeedVal() {
+    document.getElementById('speedVal').innerText = document.getElementById('scrollSpeed').value;
+}
+
+function updateFontSize() {
+    const val = document.getElementById('fontSize').value;
+    document.getElementById('fontVal').innerText = val + 'px';
+    document.getElementById('prompter-text').style.fontSize = val + 'px';
+}
+
+const prompterBox = document.getElementById('prompter-box');
+const pText = document.getElementById('prompter-text');
+
+function startPrompterAutoScroll() {
+    clearInterval(prompterInterval);
+    prompterInterval = setInterval(() => {
+        const speed = parseFloat(document.getElementById('scrollSpeed').value);
+        prompterCurrentPos -= speed;
+        pText.style.top = prompterCurrentPos + 'px';
+
+        if (prompterCurrentPos < -pText.offsetHeight) stopPrompter();
+    }, 30);
+}
+
+prompterBox.addEventListener('wheel', (event) => {
+    if (prompterBox.style.display === 'none') return;
+    event.preventDefault();
+
+    const delta = event.deltaY || event.deltaX || 0;
+    prompterCurrentPos -= delta * 0.7;
+
+    if (prompterCurrentPos > prompterBox.offsetHeight) {
+        prompterCurrentPos = prompterBox.offsetHeight;
+    }
+    if (prompterCurrentPos < -pText.offsetHeight) {
+        prompterCurrentPos = -pText.offsetHeight;
+    }
+
+    pText.style.top = prompterCurrentPos + 'px';
+    startPrompterAutoScroll();
+}, { passive: false });
+
+function startPrompter() {
+    const text = document.getElementById('scriptInput').value;
+    if (!text) return alert('Enter script text before starting the teleprompter');
+
+    const box = document.getElementById('prompter-box');
+    const pTextEl = document.getElementById('prompter-text');
+
+    pTextEl.innerHTML = escapeHtml(text).replace(/\n/g, '<br><br>');
+    updateFontSize();
+
+    document.getElementById('scriptInput').style.display = 'none';
+    box.style.display = 'block';
+
+    document.getElementById('startPrompterBtn').style.display = 'none';
+    document.getElementById('stopPrompterBtn').style.display = 'inline-flex';
+
+    prompterCurrentPos = box.offsetHeight;
+    pTextEl.style.top = prompterCurrentPos + 'px';
+    startPrompterAutoScroll();
+}
+
+function stopPrompter() {
+    clearInterval(prompterInterval);
+    prompterInterval = null;
+    document.getElementById('prompter-box').style.display = 'none';
+    document.getElementById('scriptInput').style.display = 'block';
+
+    document.getElementById('startPrompterBtn').style.display = 'inline-flex';
+    document.getElementById('stopPrompterBtn').style.display = 'none';
+}
+
+// --- Media Library ---
+function openFolderDetails(id) {
+    const item = recordingsById.get(Number(id));
+    if (!item) return;
+
+    const dateStr = new Date(item.created_at).toLocaleString();
+    const videoCards = [];
+    if (item.camera_file && item.camera_file !== 'None') {
+        videoCards.push(`<div class="folder-video-card"><div class="folder-video-title">Camera Track</div><video src="${escapeHtml(item.camera_file)}" controls></video></div>`);
+    }
+    if (item.screen_file && item.screen_file !== 'None') {
+        videoCards.push(`<div class="folder-video-card"><div class="folder-video-title">Screen Track</div><video src="${escapeHtml(item.screen_file)}" controls></video></div>`);
+    }
+
+    const gridClass = videoCards.length === 1 ? 'folder-video-grid is-single' : 'folder-video-grid';
+    document.getElementById('folderModalTitle').textContent = item.folder_name;
+    document.getElementById('folderModalMeta').innerHTML = `${ICONS.clock} <span>${escapeHtml(dateStr)}</span><span>·</span><span>${escapeHtml(item.mode)} · ${escapeHtml(item.resolution)}p</span>`;
+    document.getElementById('folderModalBody').innerHTML = `<div class="${gridClass}">${videoCards.length ? videoCards.join('') : '<div class="folder-no-video">No video files found</div>'}</div>`;
+    document.getElementById('folderModalOpen').onclick = () => openFolder(item.folder_name);
+    document.getElementById('folderModalRename').onclick = () => { closeFolderModal(); renameRecording(item.id); };
+    document.getElementById('folderModalDelete').onclick = () => { closeFolderModal(); deleteRecording(item.id); };
+    document.getElementById('folderModal').classList.add('is-open');
+}
+
+function closeFolderModal() {
+    const modal = document.getElementById('folderModal');
+    modal.classList.remove('is-open');
+    document.getElementById('folderModalBody').innerHTML = '';
+}
+
+function handleFolderModalBackdrop(event) {
+    if (event.target.id === 'folderModal') closeFolderModal();
+}
+
+document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') closeFolderModal();
+});
+
+async function loadRecordings() {
+    const container = document.getElementById('recordingList');
+    container.innerHTML = `<div class="skeleton-item"></div><div class="skeleton-item"></div>`;
+
+    try {
+        const res = await fetch('/api/recordings');
+        const data = await res.json();
+        container.innerHTML = '';
+        recordingsById = new Map(data.map(item => [Number(item.id), item]));
+
+        if (data.length === 0) {
+            container.innerHTML = `<div class="empty-state">No recordings yet</div>`;
+            return;
+        }
+
+        data.forEach(item => {
+            const dateStr = new Date(item.created_at).toLocaleString();
+
+            const div = document.createElement('div');
+            div.className = 'folder-item';
+            div.innerHTML = `
+                <div class="folder-header" onclick="openFolderDetails(${item.id})">
+                    <div class="folder-title-wrap">
+                        ${ICONS.folder}
+                        <div style="min-width:0;">
+                            <div class="folder-title-text">${escapeHtml(item.folder_name)}</div>
+                            <div class="folder-summary">${ICONS.clock} <span>${escapeHtml(dateStr)}</span><span>·</span><span>${escapeHtml(item.mode)} · ${escapeHtml(item.resolution)}p</span></div>
+                        </div>
+                    </div>
+                    <div class="folder-header-actions">
+                        <button class="btn btn-icon btn-ghost-danger" title="Delete" onclick="event.stopPropagation(); deleteRecording(${item.id})">
+                            ${ICONS.trash}
+                        </button>
+                    </div>
+                </div>
+            `;
+            container.appendChild(div);
+        });
+    } catch (err) {
+        container.innerHTML = `<div class="empty-state" style="color:var(--tally);">Failed to load library</div>`;
+    }
+}
+
+function escapeHtml(value) {
+    return String(value)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#039;');
+}
+
+function openFolder(folderName) {
+    const encoded = encodeURIComponent(folderName);
+    fetch(`/api/open-folder/${encoded}`)
+        .then(res => res.json())
+        .then(data => {
+            if (!data.success) {
+                alert(data.error || 'Unable to open folder');
+            }
+        })
+        .catch(() => {
+            alert('Unable to open folder');
+        });
+}
+
+function playMedia(camUrl, screenUrl, mode) {
+    document.getElementById('playerSection').style.display = 'block';
+    const pCamContainer = document.getElementById('playCamContainer');
+    const pScrContainer = document.getElementById('playScreenContainer');
+    const pCam = document.getElementById('playerCam');
+    const pScr = document.getElementById('playerScreen');
+
+    pCamContainer.style.display = 'none';
+    pScrContainer.style.display = 'none';
+    pCam.src = '';
+    pScr.src = '';
+
+    if ((mode === 'camera' || mode === 'hybrid') && camUrl && camUrl !== 'None') {
+        pCamContainer.style.display = 'block';
+        pCam.src = camUrl;
+    }
+    if ((mode === 'screen' || mode === 'hybrid') && screenUrl && screenUrl !== 'None') {
+        pScrContainer.style.display = 'block';
+        pScr.src = screenUrl;
+    }
+}
+
+async function renameRecording(id) {
+    const newName = prompt('Enter new folder name');
+    if (!newName) return;
+    try {
+        const res = await fetch(`/api/recordings/${id}`, {
+            method: 'PUT',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ folder_name: newName })
+        });
+        if (res.ok) loadRecordings(); else alert('Failed to rename');
+    } catch (err) { alert('Error renaming'); }
+}
+
+async function deleteRecording(id) {
+    if (confirm('Permanently delete this recording?')) {
+        try {
+            await fetch(`/api/recordings/${id}`, { method: 'DELETE' });
+            document.getElementById('playerSection').style.display = 'none';
+            document.getElementById('playerCam').src = '';
+            document.getElementById('playerScreen').src = '';
+            loadRecordings();
+        } catch (err) { alert('Error deleting'); }
+    }
+}
+</script>
+</body>
+</html>
